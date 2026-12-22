@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>教祖大乱闘</title>
+<meta name="claude:search" content="架空のカルト教団を自動生成して戦わせる、風刺コメディのコマンドRPG。教祖と信者のパーティで10教団の生き残りを目指す。毎回ちがう教団名、教義、技が出るローグライト風のバトルロワイヤル。">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#efe9f6;--card:#fff;--ink:#261638;--sub:#6d5e82;--gold:#8a6200;--red:#b3264a;--line:#c9bbdc;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1230;--card:#2b1c45;--ink:#f3ecff;--sub:#b7a7d1;--gold:#f0c24b;--red:#ff7a93;--line:#4c3a6e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d1230;--card:#2b1c45;--ink:#f3ecff;--sub:#b7a7d1;--gold:#f0c24b;--red:#ff7a93;--line:#4c3a6e;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Mincho ProN","Yu Mincho",serif}
+main{max-width:520px;margin:auto;padding:12px}
+h1{font-size:30px;margin:8px 0;text-align:center;color:var(--gold);letter-spacing:.15em}
+h2{font-size:17px;margin:0;color:var(--gold)}
+.box{background:var(--card);border:3px double var(--line);border-radius:4px;padding:10px;margin:8px 0}
+small{color:var(--sub);display:block}
+.u{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--line)}
+.u b{flex:1;font-size:14px}.u span{font-size:12px;white-space:nowrap}
+.dead{opacity:.35;text-decoration:line-through}.now{color:var(--gold)}
+button{font:inherit;width:100%;margin:4px 0;padding:8px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:4px;cursor:pointer}
+button:disabled{opacity:.4}
+#log{height:120px;overflow:auto;font-size:13px}
+:root:root{--bg:#000;--card:#000;--ink:#fff;--sub:#bbb;--gold:#ffd84a;--red:#ff6680;--line:#fff;color-scheme:dark}
+body{font-family:"DotGothic16",monospace}.box{border:3px solid #fff;border-radius:8px}button{border:2px solid #fff}
+#log{height:96px}#stage{position:relative;overflow:hidden;border:3px solid #fff;border-radius:8px;text-align:center;padding:4px 0}
+.row{display:flex;justify-content:center;align-items:flex-end;position:relative;min-height:70px}.fig{width:23%;position:relative}.fig svg{width:100%;display:block}.row.f .fig.L{width:31%}.row.m .fig{width:17%}.gone{opacity:0;transition:opacity .6s}
+.p{position:absolute;pointer-events:none;white-space:nowrap;z-index:2;text-shadow:0 0 6px #000,0 0 3px #000}
+
+:root:root{--bg:#1f1a2b;--card:#2a2338;--ink:#efe6d2;--sub:#b3a6c0;--gold:#e9b949;--line:#efe6d2}
+body{font-family:"DotGothic16",monospace;max-width:520px;margin:auto}body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0003 2px 3px);z-index:9}
+.box,button,#stage{border-radius:0!important;box-shadow:4px 4px 0 #0008}
+#app:has(#log){display:grid;grid-template-columns:1fr 1fr;column-gap:6px}#app:has(#log)>:not(button){grid-column:1/-1;min-width:0}
+.pt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:2px;font-size:11px;line-height:1.3}.pt>div{border:2px solid var(--line);background:#000c;overflow:hidden;white-space:nowrap}.pt svg{width:30px;height:38px}.pt b{display:block}.pt .now{border-color:var(--gold)}
+#stage .row.f{min-height:130px}.floor{height:14px;background:repeating-linear-gradient(90deg,#0006 0 12px,#fff1 12px 24px)}
+.row.f svg{animation:bob 1.2s steps(2) infinite}.row.f .fig:nth-child(even) svg{animation-delay:.6s}@keyframes bob{50%{transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.row.f svg{animation:none}}
+.cut{position:absolute;inset:25% 0;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;background:#000e;border-block:3px solid var(--gold);color:var(--gold);font-size:17px;animation:cut .25s steps(4)}.cut svg{height:100%}@keyframes cut{from{transform:translateX(100%)}}
+.box,button,#stage{border:3px solid #fff!important;border-radius:7px!important;box-shadow:0 0 0 2px #000!important;background-color:#000}
+#log{height:112px;line-height:1.7}#log i{display:block;text-align:center;font-style:normal;animation:bl .7s steps(2) infinite}.ty{animation:ty .4s steps(20)}@keyframes ty{from{clip-path:inset(0 100% 0 0)}}@keyframes bl{50%{opacity:0}}
+button{position:relative;padding-left:24px}button:hover::before,button:focus-visible::before,button:active::before{content:"▶";position:absolute;left:7px;animation:bl .6s steps(2) infinite}
+.who{color:var(--gold)}#app.m0:has(#log)>button.s,#app.m0:has(#log)>button.i,#app.m0:has(#log)>button.back,#app.m1:has(#log)>button:not(.s):not(.back),#app.m2:has(#log)>button:not(.i):not(.back){display:none}
+.pt>div{border:2px solid #fff;border-radius:5px;text-align:center}.pt b{border-bottom:1px solid #fff}.pt span{display:flex;justify-content:space-between;padding:0 3px}.pt em{font-style:normal}.pt .pinch{color:#ffb03a;border-color:#ffb03a}.pt .dead{color:#f66;border-color:#f66}
+.en p{display:flex;justify-content:space-between;margin:0}.enc{animation:enc .7s steps(8)}@keyframes enc{0%{clip-path:circle(0);filter:invert(1)}50%{filter:none}60%{filter:invert(1)}100%{clip-path:circle(150%)}}
+</style></head><body><main id="app"></main>
+<script>
+const R=n=>Math.random()*n|0,P=a=>a[R(a.length)],S=s=>s.split(',');
+const god=S('宇宙ナマコ,第七の炊飯器,黄金のハシビロコウ,全知の回覧板,高次元おじさん,聖なる室外機,銀河マヨネーズ,未読スルーの女神,永遠の定礎,光るきりたんぽ,大いなる延滞料金,しゃべる観葉植物');
+const pre=S('真・,超,新生,宇宙,元祖,ネオ,大,純正,令和,裏');
+const core=S('波動,乳酸菌,納豆,覚醒,ふわふわ,量子,腸活,前世,靴下,ポイント還元,土下座,マイナスイオン');
+const suf=S('真理教,の会,救済協会,研究所,オンラインサロン,互助会,神殿,ファミリー,学院,友の会');
+const doc=S('毎朝{g}に向かって点呼すれば年収が上がる,{c}を信じない者は来世で自販機になる,世界は来週の火曜に滅ぶ（延期は12回目）,{g}は月会費を払う者だけを見ている,{c}を浴びれば確定申告が不要になる,左足から靴を履く者は魂が濁る,{g}の声は高額セミナーでのみ聞こえる');
+const fn=S('天照院,聖,大宇宙,光明寺,キャサリン,轟,白銀,ドクター,マダム,二代目');
+const gn=S('ぽん太郎,幸之助,ミラクル,ひろし,雅,ゼウス田中,よしえ,覇王,ピュア美,健一（仮）');
+const title=S('尊師,大先生,グル,総裁,マスター,お母様,船長,CEO');
+const role=S('会計係,勧誘部長,親衛隊長,古参,体験入信者,教祖の甥,広報,壺の運搬係,自称一番弟子,潜入中の週刊誌記者');
+const mem=S('田中,佐藤,鈴木,山本,タカシ,ミカ,権藤,小林,ヨシオ,るな');
+const thing=S('壺,水,数珠,パンフレット,印鑑,ハンドパワー,朝礼,合宿,自己啓発本,回覧板,お札,青汁');
+const verb={atk:S('乱打,直撃,押し売り,アタック'),all:S('大合唱,一斉配布,生配信,大行進'),heal:S('療法,のおすそわけ,手当て,セラピー'),buff:S('決起集会,唱和,の誓い,キャンペーン'),brain:S('個別面談,耳元リピート,無料体験,缶詰研修'),drain:S('お布施回収,定期購入,強制徴収,サブスク')};
+const info={atk:['1人に大ダメージ',6],all:['敵全員にダメージ',11],heal:['一番弱った味方を回復',8],buff:['味方の攻撃力アップ',8],brain:['小ダメージ+洗脳で1回休み',9],drain:['ダメージを与えて自分が回復',8]};
+let mkSkill=t=>({t,n:P(pre)+P(core)+P(thing)+P(verb[t]),c:info[t][1]});
+const EC={波動:'🌀',乳酸菌:'🦠',納豆:'🫘',覚醒:'👁️',ふわふわ:'☁️',量子:'⚛️',腸活:'🥬',前世:'👻',靴下:'🧦',ポイント還元:'🪙',土下座:'🙇',マイナスイオン:'💨'};
+const ET={壺:'🏺',水:'💧',数珠:'📿',パンフレット:'📰',印鑑:'🔴',ハンドパワー:'✋',朝礼:'📢',合宿:'🏕️',自己啓発本:'📕',回覧板:'📋',お札:'🧧',青汁:'🥤'};
+const EG=['🐌','🍚','🦤','📋','👴','❄️','🥫','💔','🪨','🍢','💸','🪴'];
+const H=s=>[...s].reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,7);
+const item=s=>ET[thing.find(k=>s.n.includes(k))]||'🙏';
+const tx=(x,y,s,t)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${t}</text>`;
+function art(c,x){const h=H(c.name),k=H(x.name+x.id),hue=(h+(x.leader?0:k%40))%360,col=`hsl(${hue} 65% 45%)`,alt=`hsl(${(hue+150)%360} 80% 62%)`,m=EC[c.c];
+const halo=x.leader?Array.from({length:8+h%9},(_,i)=>`<path d="M50 42L47 0H53Z" fill="${alt}" opacity=".7" transform="rotate(${i*360/(8+h%9)} 50 42)"/>`).join(''):'';
+const hat=[`<path d="M24 48Q50 -6 76 48L68 40Q50 22 32 40Z" fill="${col}"/>`,`<path d="M32 30L50 0L68 30Z" fill="${alt}"/>${tx(50,27,13,m)}`,tx(50,27,22,m),`<path d="M30 30L28 10L40 22L50 6L60 22L72 10L70 30Z" fill="#ffd84a"/>`][k%4];
+const eye=['<path d="M36 45q5-7 10 0M54 45q5-7 10 0" stroke="#000" stroke-width="2.5" fill="none"/>',tx(41,48,13,'◎')+tx(59,48,13,'◎'),'<circle cx="41" cy="43" r="6" fill="#fff" stroke="#000"/><circle cx="59" cy="43" r="6" fill="#fff" stroke="#000"/><circle cx="41" cy="43" r="1.5"/><circle cx="59" cy="43" r="1.5"/>','<path d="M33 39h34v9H33z"/>'][(k>>>3)%4];
+return `<svg viewBox="0 0 100 130">${halo}<path d="M10 128Q22 62 50 58Q78 62 90 128Z" fill="${col}"/><path d="M38 62L50 128L62 62" fill="${alt}" opacity=".8"/><circle cx="50" cy="43" r="22" fill="#f1c9a5"/>${eye}<path d="M40 54q10 ${k%2?10:5} 20 0" fill="#722"/>${hat}${tx(50,92,22,m)}${tx(82,100,26,item(x.sk[0]))}</svg>`}
+const figs=(c,cl)=>`<div class="row ${cl}">`+c.u.map(x=>`<div id="${x.id}" class="fig ${x.leader?'L':''} ${x.hp<=0?'gone':''}">${art(c,x)}</div>`).join('')+'</div>';
+const bgc=c=>`background:repeating-conic-gradient(from 0deg at 50% 30%,hsl(${H(c.name)%360} 60% 16%) 0 9deg,#000 9deg ${18+H(c.name)%3*9}deg)`;
+function fly(txt,from,to,size,ms,delay=0,spin=0){const s=document.getElementById('stage');if(!s)return;const e=document.createElement('div');e.className='p';e.textContent=txt;e.style.cssText=`left:${from[0]}%;top:${from[1]}%;font-size:${size}px;opacity:0`;s.appendChild(e);
+e.animate([{opacity:1,transform:'translate(-50%,-50%) scale(.3)'},{opacity:1,offset:.8},{left:to[0]+'%',top:to[1]+'%',opacity:0,transform:`translate(-50%,-50%) scale(1.5) rotate(${spin}deg)`}],{duration:ms,delay,fill:'forwards'});setTimeout(()=>e.remove(),ms+delay)}
+function pos(id){const s=document.getElementById('stage').getBoundingClientRect(),r=document.getElementById(id).getBoundingClientRect();return[(r.x+r.width/2-s.x)/s.width*100,(r.y+r.height/2-s.y)/s.height*100]}
+function fx(a,s,hits,c){const st=document.getElementById('stage');if(!st)return;const from=pos(a.id),m=EC[c.c],o=s?item(s):'🙏',t=s?s.t:'pray';
+document.getElementById(a.id).animate([{transform:'none'},{transform:'scale(1.3)'},{transform:'none'}],400);
+if(s)fly('✨'+s.n+'✨',[50,45],[50,38],15,1000);
+hits.forEach(([id,v])=>{const p=pos(id);
+if(t=='all')for(let i=0;i<7;i++)fly(i%2?m:o,[p[0]+R(20)-10,-5],p,28,600,i*60,360);
+else if(t=='heal'||t=='buff')for(let i=0;i<8;i++)fly(i%2?m:'✨',[p[0]+R(16)-8,p[1]+12],[p[0]+R(16)-8,p[1]-25],22,800,i*50);
+else if(t=='brain')for(let i=0;i<6;i++)fly(['ワカル…','信ジル…',m,'今ナラ無料'][i%4],[p[0]+Math.cos(i)*25,p[1]+Math.sin(i)*25],p,16,800,i*70,720);
+else if(t=='drain')for(let i=0;i<6;i++)fly('💸',p,from,26,700,i*80,360);
+else{fly(o,from,p,46,550,0,720);fly(m+'💥'+m,p,p,34,400,500)}
+fly(String(v),p,[p[0],p[1]-18],26,700,450);
+if(v>0)document.getElementById(id).animate([0,-8,8,-6,6,0].map(x=>({transform:`translateX(${x}px)`,filter:x?'brightness(2.5)':'none'})),{duration:400,delay:500})});
+if(t=='buff')fly(m,[50,50],[50,50],150,900,0,540);
+if(t=='all')st.animate([0,6,-6,4,-4,0].map(y=>({transform:`translateY(${y}px)`})),{duration:500,delay:450})}
+let hits=[];
+function mkUnit(leader,m){const hp=Math.round((leader?90:50+R(12))*m),ts=Object.keys(verb);
+ const sk=[mkSkill(leader?P(['atk','drain']):P(ts))];while(sk.length<(leader?4:2)){const t=P(ts);if(!sk.some(s=>s.t==t))sk.push(mkSkill(t))}
+ return{id:'u'+R(1e9),leader,name:leader?P(fn)+P(gn)+P(title):P(role)+'の'+P(mem),hp,max:hp,f:20,pow:m,buff:0,stun:0,sk}}
+function mkCult(n,m){const g=P(god),c=P(core);return{c,name:P(pre)+c+suf[R(suf.length)],g,doc:P(doc).replace('{g}',g).replace('{c}',c),u:[mkUnit(true,m),...Array.from({length:n},()=>mkUnit(false,m))]}}
+let me,foe,round,queue,busy,logs=[];
+const app=document.getElementById('app'),alive=c=>c.u.filter(x=>x.hp>0);
+let say=t=>{logs.push(t);const l=document.getElementById('log');if(l){l.innerHTML=logs.slice(-30).join('<br>');l.scrollTop=1e6}};
+function btn(label,sub,fn,off){const b=document.createElement('button');b.innerHTML=label+(sub?'<small>'+sub+'</small>':'');b.disabled=!!off;b.onclick=fn;app.appendChild(b)}
+const card=c=>`<div class="box"><h2>${c.name}</h2><small>本尊：${c.g}<br>教義：${c.doc}</small>`;
+let rows=(c,now)=>c.u.map(x=>`<div class="u ${x.hp<=0?'dead':''} ${x==now?'now':''}"><b>${x==now?'▶':''}${x.leader?'👑':''}${x.name}${x.stun?' 🌀':''}${x.buff?' 🔥':''}</b><span>体${Math.max(0,x.hp)}/${x.max}　信${x.f}</span></div>`).join('');
+function start(){me=mkCult(3,1);round=0;home()}
+function home(){app.innerHTML='<h1>教祖大乱闘</h1><p>あなたが開いた教団はこちら。全10教団を解散させれば天下統一です。</p>'+`<div id="stage" style="${bgc(me)}">${shrine(me)}${figs(me,'f')}</div>`+card(me)+rows(me)+'</div>';
+ btn('この教団で布教の旅に出る','',battle);btn('教祖をやり直す（新しい教団を生成）','',start)}
+function battle(){round++;const m=.7+round*.1;foe=mkCult(Math.min(3,1+(round>>1)),m);
+ me.u.forEach(x=>{x.f=20;x.buff=0;x.stun=0});logs=[`${foe.name}が あらわれた！`];queue=[];busy=false;next()}
+function draw(a){app.innerHTML=`<small>第${round}戦／全10戦　${foe.name}<br>教義：${foe.doc}</small><div id="stage" style="${bgc(foe)}">${shrine(foe)}${figs(foe,'f')}${figs(me,'m')}</div><div class="box" id="log"></div><div class="box">${rows(foe)}</div><div class="box">${rows(me,a)}</div>`;say('');logs.pop()}
+function next(){
+ if(foe.u[0].hp<=0)return win();if(me.u[0].hp<=0)return lose();
+ if(!queue.length)queue=[...alive(me),...alive(foe)];
+ const a=queue.shift();if(a.hp<=0)return next();
+ const mine=me.u.includes(a);
+ if(a.stun){a.stun=0;say(`${a.name}は洗脳されて、ただ拍手している。`);draw();return wait()}
+ if(mine){draw(a);
+  btn('🙏 祈る','弱攻撃＋信仰心を7回復',()=>act(a,null));
+  a.sk.forEach(s=>btn(s.n+`（信${s.c}）`,info[s.t][0],()=>act(a,s),a.f<s.c));items(a)}
+ else{draw();busy=true;setTimeout(()=>{const ok=a.sk.filter(s=>s.c<=a.f);act(a,ok.length&&Math.random()<.75?P(ok):null)},800)}}
+const wait=()=>setTimeout(next,800);
+function hit(a,t,base){const d=Math.round((base+R(6))*a.pow*(a.buff?1.4:1));t.hp-=d;hits.push([t.id,d]);say(`${t.name}に ${d}の ダメージ！${t.hp<=0?'！ '+P(['正気に戻って帰宅した。','親が迎えに来た。','クーリングオフした。','別の教団へ移籍した。','有給が終わって出社した。']):''}`)}
+function act(a,s){
+ app.querySelectorAll('button').forEach(b=>b.disabled=true);
+ const mine=me.u.includes(a),ours=mine?me:foe,them=mine?foe:me,ts=alive(them);
+ let t=Math.random()<.35?them.u[0]:P(ts);hits=[];
+ if(!s){a.f=Math.min(30,a.f+7);say(`${a.name}は${ours.g}に祈った。`);hit(a,t,7)}
+ else{a.f-=s.c;say(`${a.name}は ${s.n}を つかった！`);
+  if(s.t=='atk')hit(a,t,19);
+  if(s.t=='all')ts.forEach(x=>hit(a,x,10));
+  if(s.t=='drain'){hit(a,t,13);a.hp=Math.min(a.max,a.hp+10)}
+  if(s.t=='brain'){hit(a,t,7);if(Math.random()<.65){t.stun=1;say('　→ 「あなた、最近疲れてない？」が刺さった。')}}
+  if(s.t=='heal'){const h=alive(ours).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0],v=Math.round(24*a.pow);h.hp=Math.min(h.max,h.hp+v);hits.push([h.id,'+'+v]);say(`　→ ${h.name}が${v}回復。効能には個人差があります。`)}
+  if(s.t=='buff'){alive(ours).forEach(x=>{x.buff=3;hits.push([x.id,'UP'])});say('　→ 全員の目がキマった！')}}
+ if(a.buff)a.buff--;
+ fx(a,s,hits,ours);setTimeout(()=>{draw();wait()},1300)}
+function win(){const loot=foe.u.slice(1);
+ if(round>=10){app.innerHTML=`<h1>天下統一</h1><div class="box">${me.name}は全教団を吸収した。${me.u[0].name}は「次は節税だ」と言い残し、宗教法人の申請に向かった。</div>`;return btn('また開祖になる','',start)}
+ app.innerHTML=`<h1>解散させた</h1><div class="box">${foe.name}は解散。残り${10-round}教団。戦利品をひとつ選ぼう。</div>`;
+ const rest=()=>{me.u.forEach((x,i)=>{x.hp=i==0||x.hp>0?Math.min(x.max,x.hp+Math.round(x.max*.6)):x.hp});battle()};
+ const r=P(loot);r.hp=r.max;r.pow=1+round*.04;
+ btn(`勧誘する：${r.name}`,`技：${r.sk.map(s=>s.n).join('／')}<br>空席か倒れた信者の枠に入る（満員なら最弱の者は「卒業」）`,()=>{
+  const f=me.u.slice(1);if(f.length<4&&f.every(x=>x.hp>0))me.u.push(r);else{const w=f.sort((x,y)=>x.hp-y.hp)[0];me.u[me.u.indexOf(w)]=r}rest()});
+ btn('高額お布施セミナーを開く','全員が完全復活し、攻撃力と最大体力が10%アップ',()=>{me.u.forEach(x=>{x.pow*=1.1;x.max=Math.round(x.max*1.1);x.hp=x.max});battle()})}
+function lose(){app.innerHTML=`<h1>教団解散</h1><div class="box">${me.u[0].name}が倒れ、信者は一斉に我に返った。<br>最終成績：${round-1}教団を解散<br>教祖の現在：${P(['駅前で別の壺を売っている。','暴露本の印税で暮らしている。','「普通の会社員が最高」と講演している。','転生セミナーの準備中。'])}</div>`;btn('懲りずに新しい教団を開く','',start)}
+// 教団の型（よくある手口の風刺。実在の団体ではない）
+const T=[
+['終末予言教団','黙示録,予言会,方舟団','世界は来週滅ぶ（延期は12回目）,方舟の座席は早割がお得','終末カウントダウン,予言の上書き,方舟指定席商法'],
+['健康波動会','健康会,波動研究所,酵素の里','{c}を飲めば人間ドックは不要,好転反応なので具合が悪いほど順調','好転反応の一点張り,高濃度波動水,定期コース解約不可'],
+['自己啓発塾','アカデミー,成功塾,覚醒セミナー','できないのはマインドのせい,借金してでも上級講座を受けよ','夜通し号泣研修,全否定からの抱擁,上級コース案内'],
+['宇宙交信団','銀河連盟,交信所,星の子会','選ばれた者だけがUFOに相乗りできる,{g}の電波は屋上でよく入る','母船からの指令,アルミホイル結界,次元上昇ツアー'],
+['開運鑑定院','鑑定院,開運堂,霊示会','その不調は先祖のせいです,印鑑を替えれば運命も替わる','先祖が泣いています,無料鑑定の罠,開運印鑑三点セット'],
+['億り人サロン','サロン,投資同好会,ドリームクラブ','配当は祈れば必ず出る,友達を3人誘えば実質無料','元本保証の舞,友達の友達勧誘,高級車レンタル自撮り'],
+['自然派の村','の村,農場,共同体','財産は村に預けると身軽になる,{c}以外はすべて毒','全財産お預かり,早朝無給奉仕,外の世界は毒'],
+['前世同窓会','前世の会,転生院,魂の学校','あなたは前世で私の部下だった,{g}は記憶の延滞を許さない','前世の借り返済,魂の同窓会費,運命の再会トーク'],
+['真実に目覚めた会','真実の会,目覚め隊,調査団','テレビの天気予報は暗号である,{c}の真実は動画の後半にある','まだ気づかないの,関連動画の無限地獄,自分で調べろ砲'],
+['AI神託教','神託機構,アルゴリズム教,クラウド教会','{g}は規約に同意した者を救う,通知は神の声である','おすすめ欄の啓示,利用規約一括同意,深夜の通知爆撃']].map(a=>a.map((s,i)=>i?S(s):s));
+let TY=0;thing.push(...S('聖水サーバー,会員証,石,蝋燭,タオル,名簿'));
+const oSkill=mkSkill,oCult=mkCult;
+mkSkill=t=>{const s=oSkill(t);if(Math.random()<.5)s.n=P(T[TY][3]);return s};
+mkCult=(n,m)=>{TY=R(T.length);const c=oCult(n,m),t=T[TY];c.ty=TY;c.name=P(pre)+c.c+P(t[1]);c.doc=`【${t[0]}】`+P(t[2]).replace('{g}',c.g).replace('{c}',c.c);return c};
+// ドット絵：部品の組み合わせ
+const q=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+art=(c,x)=>{let h=H(x.name+x.id+c.name);const r=n=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return(h>>>16)%n};
+const hue=(c.ty*36+(x.leader?0:r(50)))%360,A=`hsl(${hue} 35% ${38+r(20)}%)`,D=`hsl(${hue} 35% 22%)`,B=['#e8d9a8','#d99a6c','#f2ead8','#8fb3a5'][r(4)],
+sk=['#f0c8a0','#d9a577','#a9714b','#f7dcc4','#b9c9a8'][r(5)],hc=['#2b2230','#6b4a35','#c9c3bd','#d8b25a','#8a4a6a'][r(5)],K='#1b1422',w=r(3);
+let o=q(6-w,17,12+w*2,13,A);
+o+=[q(11,17,2,13,B),q(10,17,4,3,sk)+q(11,20,2,7,'#b3264a'),q(6,23,12,2,B),q(8,19,8,11,B),q(6-w,27,12+w*2,1,B)+q(9,17,1,13,B)+q(14,17,1,13,B),q(7,18,2,2,B)+q(9,20,2,2,B)+q(11,22,2,2,B)+q(13,20,2,2,B)+q(15,18,2,2,B)][r(6)];
+o+=q(7,7,10,10,sk)+[q(7,6,10,3,hc),q(6,6,12,3,hc)+q(5,8,2,11,hc)+q(17,8,2,11,hc),q(10,3,4,4,hc)+q(7,6,10,2,hc),'',q(5,4,14,6,hc),q(7,6,3,4,hc)+q(9,6,8,2,hc),q(6,7,2,5,hc)+q(16,7,2,5,hc)][r(7)];
+o+=[q(9,11,2,1,K)+q(13,11,2,1,K),q(9,10,2,2,K)+q(13,10,2,2,K),q(8,9,4,4,'#fff')+q(12,9,4,4,'#fff')+q(10,11,1,1,K)+q(13,11,1,1,K),q(7,10,10,2,K),q(9,11,2,1,K)+q(13,11,2,1,K)+q(11,8,2,2,'#e44'),q(8,10,3,3,'#ffe066')+q(13,10,3,3,'#ffe066')][r(6)];
+o+=[q(10,14,4,1,K),q(9,13,1,1,K)+q(10,14,4,1,K)+q(14,13,1,1,K),q(10,13,4,3,'#722'),q(9,14,6,2,'#fff')][r(4)];
+if(!r(3))o+=q(8,15,8,3,hc)+q(10,18,4,3,hc);
+const g=x.leader?r(5):r(12);
+o+=[q(7,3,10,3,'#e9b949')+q(7,1,2,2,'#e9b949')+q(11,0,2,3,'#e9b949')+q(15,1,2,2,'#e9b949'),q(8,4,8,3,D)+q(9,1,6,3,D)+q(11,0,2,1,B),q(6,5,12,3,D)+q(5,7,2,10,D)+q(17,7,2,10,D),q(4,1,16,1,'#ffe066')+q(3,2,1,2,'#ffe066')+q(20,2,1,2,'#ffe066'),q(6,4,12,3,'#c9ced6')+q(9,2,6,2,'#c9ced6')+q(11,0,2,2,'#c9ced6'),q(7,7,10,2,'#fff')+q(11,7,2,2,'#c33'),q(9,0,1,6,K)+q(14,0,1,6,K)+q(8,0,3,2,A)+q(13,0,3,2,A)][g]||'';
+o+=[q(18,20,4,2,'#9a6b4f')+q(17,22,6,6,'#9a6b4f'),q(17,20,6,8,'#b3264a')+q(19,22,2,3,B),q(18,19,3,2,'#eee')+q(17,21,5,8,'#7fc4d9'),q(19,21,2,9,'#eee')+q(19,18,2,3,'#fb3'),q(17,20,2,4,'#ddd')+q(19,18,4,8,'#d66'),q(17,19,6,9,'#e9d9a8')+q(18,21,4,1,K)+q(18,23,4,1,K)][r(6)];
+return`<svg viewBox="0 -1 24 31" shape-rendering="crispEdges">${x.leader?q(2,3,20,14,D)+q(5,0,14,20,D):''}${o}<text x="12" y="27" font-size="5" text-anchor="middle">${EC[c.c]}</text></svg>`};
+const shrine=c=>{let h=H(c.name+c.g),o='';for(let y=0;y<11;y++)for(let x=0;x<6;x++){h=(Math.imul(h,1664525)+1013904223)>>>0;if(h>>>29<4){const f=`hsl(${c.ty*36} 55% ${45+y*3}%)`;o+=q(x,y,1,1,f)+q(10-x,y,1,1,f)}}return`<svg viewBox="0 0 11 11" width="56" shape-rendering="crispEdges">${o}</svg>`};
+// BGM：教団ごとに調・旋律・テンポを自動生成
+let ac,out,tm,step=0,on=false;
+function tone(f,d,type,v,at=0){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;o.detune.value=Math.random()*14-7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+function tick(){const c=foe||me,h=H(c.name),sc=[[0,1,5,7,8],[0,2,3,7,8],[0,1,4,5,7],[0,3,5,6,7]][h%4],base=98*2**((h>>>4)%6/12),n=i=>base*2**(sc[i%5]/12+(i/5|0)),s=step++%16;
+if(s==0){tone(base/2,4,'triangle',.16);tone(base*.75,4,'sine',.08)}
+if(s%2==0)tone(n((h>>>(s+(step/64|0)%8))%8+2),.5,'square',.035);
+if(s%4==0)tone(55,.18,'sine',.3);
+if(s==8)tone(n(10),2.5,'sine',.06);
+if(s%8==6)tone(n(1),1.4,'sawtooth',.025);
+if(Math.random()<.3)tone(2000+R(4000),.02,'square',.006)}
+const bb=document.createElement('button');bb.textContent='♪ BGMを流す';
+bb.onclick=()=>{on=!on;bb.textContent=on?'♪ BGMを止める':'♪ BGMを流す';if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createBiquadFilter();out.frequency.value=1800;out.connect(ac.destination)}ac.resume();clearInterval(tm);if(on)tm=setInterval(tick,230+H((foe||me).name)%90)};
+document.body.insertBefore(bb,app);
+// 名前と設定の増量
+god.push(...S('伝説の補欠,虚空の町内会長,七色の漬物石,眠れるWi-Fi,終身名誉カピバラ'));
+fn.push(...S('極,花園院,ネオ・,龍神,セレブ,元営業部の'));gn.push(...S('たかし三世,アルカディア,まさる,観音寺,ルミエール,パワー吉田'));
+title.push(...S('猊下,師範,オーナー,パイセン,名誉会長'));role.push(...S('合唱隊長,ビラ配り名人,元懐疑派,動画編集担当,水汲み当番,2世信者,幹部候補（10年目）'));mem.push(...S('高橋,渡辺,さとみ,ゴンザレス,まもる,ひとみ'));
+const MORE=S('あなたのためを思って攻撃,ここだけの話,辞めたら不幸になる予告,家族ぐるみ勧誘,深夜の長電話,偶然を装った再訪問,サクラの体験談,謎の認定証授与,アンケートと称した接近,お試し無料ヨガ,写真立て大量配布');
+T.forEach(t=>t[3].push(P(MORE),P(MORE),P(MORE)));
+// 乱入者（これも自動生成）
+const EX=[
+['警察署','生活安全課,地域課,交通課','任意です（任意とは言っていない）,署でゆっくり聞かせてもらおうか','職務質問,任意同行,家宅捜索,道路使用許可の確認','巡査,巡査長,警部補'],
+['公安','第{n}課,特別観察班,張り込み係','我々はここにいないことになっている,君の壺の数はすべて把握している','3か月の張り込み,潜入捜査,謎の黒ワゴン,名簿の照合','捜査官,潜入員,コードネームおじさん'],
+['テレビ','週刊ナマズ取材班,午後のワイドショー,突撃配信チャンネル','独占スクープは尺が命,モザイクの向こうに真実がある','突撃マイク,隠し撮り公開,再現VTR,コメンテーターの苦言','記者,カメラマン,AD'],
+['国税','調査部,お布施査察班,第{n}部門','お布施の帳簿を見せてください,壺は経費になりません','税務調査,追徴課税,差し押さえ札,領収書ください','調査官,統括官,新人'],
+['自治会','被害者の会,ご近所連合,ゴミ出し監視隊','夜中の太鼓はやめてください,うちの息子を返して','回覧板アタック,騒音苦情,集団訴訟,お母さんの説得','会長,班長,実家の母']];
+let ev=0;const c2=mkCult;
+mkCult=(n,m)=>{const c=c2(n,m);if(m!==1&&m>.85&&Math.random()<.3){c.ex=R(5);const e=EX[c.ex].map(S);c.name=`【乱入】${EX[c.ex][0]}${P(e[1]).replace('{n}',1+R(9))}`;c.g=P(S('法と秩序,視聴率,上司の顔色,年度末のノルマ,町の平和'));c.doc=P(e[2]);
+c.u.forEach(x=>{x.name=P(mem)+P(e[4]);x.sk.forEach(s=>s.n=P(e[3]))})}return c};
+const a2=art;art=(c,x)=>{const s=a2(c,x);if(c.ex==null)return s;const K='#111';return s.replace('</svg>',[q(6,3,12,4,'#27407a')+q(5,7,14,1,K)+q(11,4,2,2,'#fd5'),q(7,10,10,2,K)+q(5,4,14,3,K),q(1,15,8,6,'#444')+q(3,16,4,4,'#8cf'),q(16,20,8,7,'#6b4a35')+q(18,19,4,1,K),q(6,4,12,3,'#c44')+q(16,6,4,1,'#c44')][c.ex]+'</svg>')};
+// 細かいステータス
+const stats=x=>x.st||(x.st={cha:60+R(90),sus:R(100),loy:R(100),money:R(100),sleep:R(9),pots:R(48),ex:P(S('元銀行員,元占い師,元テレアポ,元バンドマン,元公務員,元マルチ,元劇団員,無職歴12年')),say:P(S('わかります,波動が低いですね,それも学びです,今だけですよ,尊師も言ってました,ご縁ですね'))});
+const h2=hit;hit=(a,t,b)=>{const s=stats(a);if(Math.random()<stats(t).sus/600){hits.push([t.id,'MISS']);return say(`　→ ${t.name}は胡散臭い笑顔でかわした！`)}
+const p=a.pow;a.pow=p*(.7+s.cha/350);h2(a,t,b);a.pow=p;if(t.hp<=0&&Math.random()<t.st.loy/400){t.hp=1;say(`　→ と思ったら忠誠心で立ち上がった！「${t.st.say}」`)}};
+const r2=rows;rows=(c,now)=>r2(c,now)+'<details><summary>くわしいステータス</summary>'+c.u.map(x=>{const s=stats(x);return`<small>${x.name}（${s.ex}）カリスマ${s.cha}・胡散臭さ${s.sus}・忠誠${s.loy}・集金力${s.money}・睡眠${s.sleep}時間・壺${s.pots}個「${s.say}」</small>`}).join('')+'</details>';
+// どうぐ
+let bag=[];
+const mkItem=()=>{const k=R(4);return{k,n:P(S('開運,聖別済み,限定,分割払いの,尊師使用済み,波動入り'))+[P(S('水,青汁,おにぎり')),P(S('暴露本,壺,分厚い教典')),P(S('数珠,ブレスレット,認定証')),P(S('お札,蘇りの粉,復帰届'))][k]}};
+const IT=['全員の体力を回復','敵全員にダメージ','全員の信仰心を満タン','倒れた信者を1人呼び戻す'];
+function items(a){bag.forEach((it,i)=>btn('🎒 '+it.n,IT[it.k],()=>{app.querySelectorAll('button').forEach(b=>b.disabled=true);bag.splice(i,1);hits=[];say(`${a.name}は「${it.n}」を使った！`);const us=alive(me);
+if(it.k==0)us.forEach(x=>x.hp=Math.min(x.max,x.hp+30));if(it.k==1)alive(foe).forEach(x=>hit(a,x,14));if(it.k==2)us.forEach(x=>x.f=30);
+if(it.k==3){const d=me.u.find(x=>x.hp<=0);if(d){d.hp=Math.round(d.max/2);say(`　→ ${d.name}が戻ってきた！`)}else say('　→ 誰も辞めていなかった。お金だけ減った。')}draw();wait()}))}
+const s2=start;start=()=>{bag=[mkItem(),mkItem(),mkItem()];s2()};
+const w2=win;win=()=>{bag.push(mkItem());w2()};
+// カルトあるあるイベント
+const EV=[['幹部がお布施を持ち逃げした！','f',-8],['教祖の高級車通いが発覚！','h',-8],['合宿の集団テンションが発動！','f',10],['炊き出しのカレーがおいしい！','h',12],['2世信者が反抗期に入った！','h',-6],['予言が外れたが「祈りのおかげ」になった！','f',8],['壺の一斉値上げ！','f',-5],['怪しい朝礼で声が出た！','h',7]];
+const n2=next;next=()=>{if(!queue.length&&ev++&&Math.random()<.3){const[t,k,v]=P(EV),c=P([me,foe]);say(`⚡${c.name}：${t}`);alive(c).forEach(x=>k=='f'?x.f=Math.max(0,Math.min(30,x.f+v)):x.hp=Math.max(1,Math.min(x.max,x.hp+v)))}n2()};
+// 海外風カルト（すべて架空）
+[['荒野のコミューン','ファミリー,ランチ,楽園村','兄弟姉妹よ、携帯電話は預かろう,外の世界はもう燃えている（見てないけど）','笑顔の包囲網,終わらないハグ,パスポート一時預かり,深夜の説教マラソン'],
+['UFOお迎え待ち','スターゲート,コスミック船団,ゼノン騎士団','お迎えのバスは銀河標準時で遅れている','銀色ジャージ支給,彗星ウォッチング,宇宙名への改名'],
+['テレビ伝道団','ミニストリー,ゴスペル放送,ミラクル教会','献金すれば奇跡の当選確率アップ！ハレルヤ！','生放送で号泣,自家用ジェット献金,奇跡の車椅子ダッシュ'],
+['秘密結社','ロッジ,黄金の夜明け前,薔薇の町内会','合言葉を忘れた者は年会費二倍','目玉ピラミッド,怪しい握手,仮面の夜会,33階級の圧'],
+['南国グル楽園','アシュラム,シャンティ村,マハ道場','手放しなさい（まず財布を）','ロールスロイス瞑想,改名の儀,裸足の圧力,無言の微笑み']].forEach(a=>T.push(a.map((s,i)=>i?S(s):s)));
+// 教団の型ごとの奥義
+const SIG=S('七日間カウントダウン,濃縮還元・超好転反応,朝まで絶叫自己否定,全員アブダクション,先祖総出の大説教,夢の配当ばらまき,村ぐるみの同調圧力,前世まるごと清算,深夜の関連動画地獄,全能おすすめ砲,楽園の門限ロックダウン,大彗星お迎えバス,ハレルヤ緊急大献金,闇の33階級昇格式,無限の手放し瞑想');
+const EF=[['敵全員に大ダメージ','nuke'],['味方全員を大回復','bless'],['敵全員を洗脳','stunall'],['敵の信仰心を奪う','steal'],['当たれば超火力の賭け','gamble']];
+EF.forEach(([d,k])=>info[k]=[d,12]);
+const c3=mkCult;mkCult=(n,m)=>{const c=c3(n,m),e=EF[c.ty%5];c.u[0].sk[3]={t:e[1],n:'★'+SIG[c.ty],c:12,sig:1};return c};
+// 表情
+const a3=art;art=(c,x)=>{let s=a3(c,x);const f=x.face||(x.hp<x.max*.35?'low':x.stun?'daze':x.buff?'mad':'');if(!f)return s;
+const sk=(s.match(/x="7" y="7" width="10" height="10" fill="([^"]+)"/)||[0,'#f0c8a0'])[1],K='#1b1422';let o=q(7,9,10,7,sk);
+const X=(a)=>q(a,9,1,1,K)+q(a+2,9,1,1,K)+q(a+1,10,1,1,K)+q(a,11,1,1,K)+q(a+2,11,1,1,K);
+if(f=='hurt')o+=X(8)+X(13)+q(10,13,4,3,'#722');
+if(f=='atk'||f=='mad')o+=q(8,9,2,1,K)+q(14,9,2,1,K)+q(9,10,2,2,'#e33')+q(13,10,2,2,'#e33')+q(9,13,6,2,'#fff')+q(9,15,6,1,K);
+if(f=='low')o+=q(9,11,2,2,K)+q(13,11,2,2,K)+q(10,15,4,1,K)+q(18,7,2,3,'#8cf')+q(9,13,1,2,'#8cf');
+if(f=='daze')o+=q(8,10,3,3,'#fff')+q(13,10,3,3,'#fff')+q(9,11,1,1,K)+q(14,11,1,1,K)+q(10,14,4,2,K);
+return s.replace('<text',o+'<text')};
+const face=(c,x,f)=>{x.face=f;const e=document.getElementById(x.id),v=e&&e.querySelector&&e.querySelector('svg');if(v)v.outerHTML=art(c,x);x.face=''};
+const act0=act;act=(a,s)=>{const mine=me.u.includes(a),ours=mine?me:foe,them=mine?foe:me;face(ours,a,'atk');
+if(s&&s.sig){app.querySelectorAll('button').forEach(b=>b.disabled=true);hits=[];a.f-=s.c;say(`✨${a.name}の奥義【${s.n}】！！`);const ts=alive(them);
+if(s.t=='nuke')ts.forEach(x=>hit(a,x,17));
+if(s.t=='bless')alive(ours).forEach(x=>{const v=Math.round(30*a.pow);x.hp=Math.min(x.max,x.hp+v);hits.push([x.id,'+'+v])});
+if(s.t=='stunall')ts.forEach(x=>{hit(a,x,4);if(Math.random()<.5)x.stun=1});
+if(s.t=='steal')ts.forEach(x=>{x.f=Math.max(0,x.f-10);a.f=Math.min(30,a.f+3);hit(a,x,7)});
+if(s.t=='gamble'){if(Math.random()<.5)hit(a,P(ts),55);else say('　→ 何も起きなかった。「信心が足りない」ことになった。')}
+fx(a,s,hits,ours);setTimeout(()=>{draw();wait()},1500)}else act0(a,s);
+const got=hits.slice();setTimeout(()=>got.forEach(([id,v])=>{const x=them.u.find(u=>u.id==id);if(x)face(them,x,'hurt')}),450)};
+// ドラクエ風の配置：上に味方、中央に敵、下にメッセージとコマンド
+draw=a=>{app.innerHTML=`<small>第${round}戦／全10戦　${foe.name}<br>${foe.doc}</small><div id="stage" style="${bgc(foe)}"><div class="pt">${me.u.map(x=>`<div id="${x.id}" class="${x.hp<=0?'dead':''} ${x==a?'now':''}">${art(me,x)}<b>${x.leader?'👑':''}${x.name.slice(-5)}</b>H ${Math.max(0,x.hp)}<br>M ${x.f}</div>`).join('')}</div>${shrine(foe)}${figs(foe,'f')}<div class="floor"></div></div><div class="box" id="log"></div><div class="box en">${rows(foe)}</div>`;say('');logs.pop()};
+// BGM：コード進行・ベース・ドラム・聖歌・旋律
+let nz,cur='',muted=false;
+function hat(v,d,f){if(!nz){nz=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);nz.getChannelData(0).forEach((_,i,a)=>a[i]=Math.random()*2-1)}const s=ac.createBufferSource(),g=ac.createGain(),h=ac.createBiquadFilter();s.buffer=nz;h.type='highpass';h.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);s.connect(h).connect(g).connect(out);s.start();s.stop(ac.currentTime+d)}
+const speed=()=>{const c=foe||me;return(c.ex!=null?125:165)+H(c.name)%35};
+tick=()=>{const c=foe||me,h=H(c.name);if(cur!==c.name){cur=c.name;step=0;clearInterval(tm);tm=setInterval(tick,speed())}
+const sc=[[0,2,3,5,7,8,11],[0,1,4,5,7,8,10],[0,2,3,6,7,8,11],[0,1,3,5,7,8,10]][h%4],base=110*2**((h>>>3)%5/12),n=i=>base*2**(sc[i%7]/12+(i/7|0)),
+s=step%16,bar=step/16|0,ch=[[0,5,3,4],[0,3,1,4],[0,6,5,4],[0,1,0,4]][(h>>>5)%4][bar%4];step++;
+if(s==0)[0,2,4].forEach(i=>{tone(n(ch+i),2.8,'sawtooth',.018);tone(n(ch+i)*1.006,2.8,'triangle',.04)});
+if([0,3,6,8,11,14].includes(s))tone(n(ch+(s==14?4:0))/2,.28,'triangle',.17);
+if(s%8==0||s==10){tone(60,.15,'sine',.35)}if(s%8==4)hat(.12,.18,1200);if(s%2==0)hat(.03,.04,7000);
+if(bar%8>1&&s%2==0){const m=(h>>>((s/2+(bar%2)*3)%24))%8;if(m!=5)tone(n(ch+m)*2,.32,'square',.028)}
+if(bar%8>5)tone(n(ch+[0,2,4,7][s%4])*4,.12,'square',.012);
+if(s==0&&bar%4==3)tone(n(0)*4,2.5,'sine',.07);
+if(c.ex!=null&&s%4==0)tone(s%8?660:880,.3,'square',.02)};
+bb.textContent='♪ BGM ON';
+bb.onclick=()=>{on=!on;muted=!on;bb.textContent=on?'♪ BGM ON':'♪ BGM OFF';if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createBiquadFilter();out.frequency.value=2600;out.connect(ac.destination)}ac.resume();clearInterval(tm);if(on)tm=setInterval(tick,speed())};
+document.addEventListener('pointerdown',e=>{if(!on&&!muted&&e.target!==bb)bb.onclick()});
+// 攻撃アニメは技名で8種類、奥義は型ごとのカットイン
+const BIG=S('⏳⌛💥,🧃🌿💚,📢😭🔥,🛸👽✨,👴👵🪦,💴💸🎰,🏘️👥👁️,👻🌀🕯️,📱▶️🌀,🤖📲⚡,🌵🔒🌕,☄️🚌⭐,📺🙌💰,🔺🕶️🗝️,🪷🕉️🚗');
+const f4=fx;fx=(a,s,hits,c)=>{const st=document.getElementById('stage');if(!st||!hits.length&&!s)return;if(s&&!s.sig&&(s.t=='heal'||s.t=='buff'||s.t=='brain'||s.t=='drain'))return f4(a,s,hits,c);
+const from=pos(a.id),o=s?item(s):'🙏',m=EC[c.c];
+if(s&&s.sig){const b=[...BIG[c.ty]].filter(x=>x!='\uFE0F'),d=document.createElement('div');d.className='cut';d.innerHTML=`${art(c,{...a,face:'atk'})}<b>奥義<br>${s.n.slice(1)}</b>`;st.appendChild(d);setTimeout(()=>d.remove(),800);
+const k=c.ty%4;for(let i=0;i<24;i++){const x=R(100),y=R(100),e=b[i%b.length];
+if(k==0)fly(e,[x,-10],[x,110],30,700,500+i*20,360);else if(k==1)fly(e,[50,50],[50+Math.cos(i)*70,50+Math.sin(i)*70],34,700,500+i*15,720);else if(k==2)fly(e,[i%2?-10:110,y],[i%2?110:-10,y],32,700,500+i*20);else fly(e,[x,110],[50,40],30,700,500+i*20,-540)}
+fly(b[0],[50,50],[50,45],130,600,900)}
+else{const k=s?H(s.n)%8:0;hits.forEach(([id,v])=>{const p=pos(id);for(let i=0;i<10;i++){
+if(k==0){if(!i)fly(o,from,p,46,500,0,720)}
+else if(k==1)fly(o,[p[0]+R(30)-15,-10],p,26,450,i*40,180);
+else if(k==2)fly(i%2?m:'✨',from,p,24,300,i*40);
+else if(k==3)fly(o,[p[0]+Math.cos(i*.63)*35,p[1]+Math.sin(i*.63)*35],p,26,500,i*20,360);
+else if(k==4){if(!i)fly('㊙️',[p[0],-20],p,90,450)}
+else if(k==5)fly(m,[p[0]+Math.sin(i*2)*20,100-i*9],p,28,400,i*35,900);
+else if(k==6){if(i<4)fly(['洗','脳','成','功'][i],[10+i*25,50],p,32,500,i*90)}
+else fly(o,[i%2?-10:110,R(100)],p,28,450,i*40,540)}
+fly('💥',p,p,44,350,450);fly(String(v),p,[p[0],p[1]-18],26,600,500)})}
+hits.forEach(([id,v])=>{const e=document.getElementById(id);if(e&&v>0)e.animate([0,-9,9,-6,6,0].map(x=>({transform:`translateX(${x}px)`,filter:x?'brightness(2.5)':'none'})),{duration:400,delay:s&&s.sig?1100:500})});
+if(s&&(s.sig||s.t=='all'))st.animate([{filter:'none'},{filter:'invert(1)'},{filter:'none'},...[9,-9,6,-6,0].map(y=>({transform:`translateY(${y}px)`}))],{duration:600,delay:s.sig?900:450})};
+// 王道JRPG風の作法（音も文言も独自）
+const beep=(f,d=.05,at=0)=>{if(on&&ac)tone(f,d,'square',.05,at)};
+let menuMsg='';
+btn=(label,sub,fn,off)=>{const b=document.createElement('button');const k=label.startsWith('🎒')?'i':label.startsWith('🙏')?'p':label.startsWith('»')?'m':label.startsWith('«')?'back':'s';
+const t=k=='p'?'たたかう':label.replace(/^(🎒|»|«) ?/u,'');b.className=k;b.innerHTML=t+(sub&&k!='p'?'<small>'+sub+'</small>':'');b.disabled=!!off;b.onclick=()=>{beep(1320);fn()};app.appendChild(b)};
+const i2=items;items=a=>{i2(a);btn('»とくぎ','',()=>app.className='m1');btn('»どうぐ',bag.length?'':'からっぽ',()=>app.className='m2',!bag.length);
+btn('»にげる','',()=>{say('しかし 教祖が 出口の前で ほほえんでいる！');beep(110,.3)});btn('«もどる','',()=>app.className='m0')};
+say=t=>{logs.push(t);const l=document.getElementById('log');if(!l)return;const v=logs.filter(Boolean).slice(-4);l.innerHTML=v.map((x,i)=>`<div class="${t&&i==v.length-1?'ty':''}">${x.replace('　→ ','')}</div>`).join('')+'<i>▼</i>';l.scrollTop=1e6;if(t)beep(660,.03)};
+draw=a=>{app.className=a?'m0':'';const enc=logs.length==1;
+app.innerHTML=`<div id="stage" class="${enc?'enc':''}" style="${bgc(foe)}"><div class="pt">${me.u.map(x=>`<div id="${x.id}" class="${x.hp<=0?'dead':x.hp<x.max*.35?'pinch':''} ${x==a?'now':''}"><b>${x.name.slice(-4)}</b>${art(me,x)}<span>H<em>${Math.max(0,x.hp)}</em></span><span>M<em>${x.f}</em></span><span>${x.leader?'教':'信'}<em>Lv${x.lv||1}</em></span></div>`).join('')}</div>${shrine(foe)}${figs(foe,'f')}<div class="floor"></div></div><div class="box" id="log"></div><div class="box en"><div>${alive(foe).map(x=>`<p>${x.name}<span>－ 1にん</span></p>`).join('')}</div><details><summary>つよさ（${foe.name}）</summary>${foe.doc}${rows(foe)}</details></div>${a?`<div class="who">▽ ${a.name}は どうする？</div>`:''}`;say('');logs.pop()};
+const w3=win;win=()=>{const up=alive(me).map(x=>{x.lv=(x.lv||1)+1;const s=stats(x),n=2+R(6);s.cha+=n;s.pots+=1;x.max+=4;x.hp+=4;return`${x.name}は レベル${x.lv}に あがった！ カリスマ＋${n}　壺＋1`});
+[523,659,784,659,880,1047].forEach((f,i)=>beep(f,i==5?.6:.12,i*.11));w3();const d=document.createElement('div');d.className='box';d.innerHTML=`${foe.name}を やっつけた！<br>${R(900)+100}円の お布施を手に入れた！<br>`+up.join('<br>');app.appendChild(d)};
+start();
+</script></body></html>
